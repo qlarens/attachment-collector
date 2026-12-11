@@ -1,81 +1,79 @@
 <div align="center">
 
-<img src="icons/icon128.png" width="96" alt="Attachment Collector">
-
-# Attachment Collector
-
-**Расширение Chrome: находит вложения на странице и скачивает их одним ZIP или по отдельности.**
+<img src=".github/banner.png" width="100%" alt="Attachment Collector — finds every attachment on a page and downloads them one by one or as a single ZIP">
 
 [![Version](https://img.shields.io/badge/version-1.2.1-7c5cff?style=flat-square)](../../releases/latest)
-[![Chrome 106+](https://img.shields.io/badge/Chrome-106%2B-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](#установка)
+[![Chrome 106+](https://img.shields.io/badge/Chrome-106%2B-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](#installation)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-34A853?style=flat-square)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-success?style=flat-square)](package.json)
 [![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/license-CC_BY--NC--ND_4.0-2563EB?style=flat-square)](LICENSE.txt)
 
 </div>
 
-## Возможности
+## Features
 
-- 🔍 Прокручивает страницу сама и собирает ссылки на файлы
-- 🎯 Фильтры по словам: отбор, исключение, поиск по найденному
-- 📦 Скачивание по отдельности или в один ZIP
-- 🗂 Исходные форматы: `.package`, `.ts4script`, `.zip`, `.rar`, `.pdf`, изображения и др.
-- 🔐 Вложения Patreon, доступные вашему аккаунту
-- 🔁 Прогресс, список ошибок и повтор неудачных загрузок
+- 🔍 Scrolls the page by itself and collects links to files
+- 🎯 Keyword filters: include, exclude, search within results
+- 📦 Download files one by one or as a single ZIP
+- 🗂 Original formats kept: `.package`, `.ts4script`, `.zip`, `.rar`, `.pdf`, images and more
+- 🔐 Patreon attachments available to your account
+- 🔁 Progress, error list and retry for failed downloads
 
-## Установка
+## Installation
 
-1. Скачайте `Attachment-Collector-1.2.1.zip` из [Releases](../../releases/latest) и распакуйте в постоянную папку.
-2. Откройте `chrome://extensions/` и включите **Режим разработчика**.
-3. Нажмите **Загрузить распакованное расширение** и выберите папку с `manifest.json`.
+1. Download `Attachment-Collector-1.2.1.zip` from [Releases](../../releases/latest) and unpack it into a permanent folder.
+2. Open `chrome://extensions/` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the folder that contains `manifest.json`.
 
 > [!NOTE]
-> Не удаляйте папку после установки: Chrome загружает расширение из неё. Для обновления замените её содержимое и нажмите ⟳ на карточке расширения.
+> Keep the folder after installing: Chrome loads the extension from it. To update, replace its contents and click ⟳ on the extension card.
 
-## Использование
+## Usage
 
-1. Откройте страницу с вложениями. Войдите в аккаунт, если файлы закрыты.
-2. Нажмите значок расширения, затем **▶ Старт**. Разрешите доступ к сайту.
-3. Нажмите **⬇ Скачать всё в ZIP** или **Скачать по отдельности**.
-4. Не закрывайте исходную страницу и вкладку загрузки до конца.
+The interface is in Russian. Button names are given with a translation.
 
-| Поле | Когда | Пример |
+1. Open a page with attachments. Sign in if the files are private.
+2. Click the extension icon, then **▶ Старт** (Start). Allow access to the site.
+3. Click **⬇ Скачать всё в ZIP** (Download all as ZIP) or **Скачать по отдельности** (Download separately).
+4. Keep the source page and the download tab open until the download finishes.
+
+| Field | When | Example |
 | --- | --- | --- |
-| Слова для отбора | до сканирования | `hair, clothes` — хотя бы одно слово |
-| Не учитывать слова | до сканирования | `preview, old` — пропустить файл |
-| Поиск в найденных | после сканирования | `hair .package` — все слова сразу |
+| Слова для отбора (include words) | before scanning | `hair, clothes` — at least one word |
+| Не учитывать слова (exclude words) | before scanning | `preview, old` — skip the file |
+| Поиск в найденных файлах (search results) | after scanning | `hair .package` — all words at once |
 
-Отдельные файлы попадают в `Загрузки/Attachment Collector`. Задержка прокрутки, число раундов, расширения файлов и имя ZIP меняются в настройках (⚙).
+Separate files go to `Downloads/Attachment Collector`. Scroll delay, number of rounds, file extensions and ZIP name are in settings (⚙).
 
 <details>
-<summary><b>Частые вопросы</b></summary>
+<summary><b>FAQ</b></summary>
 
-- **Список пуст.** Очистите фильтры, увеличьте задержку прокрутки, отключите поиск только по тому же домену.
-- **У вложения Patreon «Нет доступа».** Войдите в аккаунт с доступом к посту, обновите страницу и просканируйте снова.
-- **Зачем доступ к `patreonusercontent.com`.** На этом сервере Patreon хранит сами файлы.
-- **Часть файлов не скачалась.** Нажмите **Повторить неудачные** на вкладке загрузки. Если сессия истекла, войдите заново и пересканируйте.
-- **Большой ZIP.** Архив должен быть меньше 4 ГБ. Крупные коллекции качайте частями.
+- **The list is empty.** Clear the filters, increase the scroll delay, turn off same-domain-only search.
+- **A Patreon attachment says “Нет доступа” (No access).** Sign in to an account that can see the post, reload the page and scan again.
+- **Why access to `patreonusercontent.com`?** Patreon stores the files themselves on this server.
+- **Some files did not download.** Click **Повторить неудачные** (Retry failed) on the download tab. If the session expired, sign in again and rescan.
+- **Large ZIP.** The archive must be smaller than 4 GB. Download big collections in parts.
 
 </details>
 
-## Разработка
+## Development
 
-Node.js 22+, без зависимостей.
+Node.js 22+, no dependencies.
 
 ```sh
-npm test               # unit-тесты
-npm run test:browser   # браузерные проверки на http://127.0.0.1:8765/tests/browser.html
-npm run pack           # сборка в dist/: ZIP, список файлов, SHA-256
+npm test               # unit tests
+npm run test:browser   # browser checks at http://127.0.0.1:8765/tests/browser.html
+npm run pack           # build into dist/: ZIP, file list, SHA-256
 ```
 
 ```
-background.js   service worker: настройки, перенаправления загрузок
-content.js      сканер страницы
-ui/             popup, настройки, вкладка загрузки
-shared/         загрузка, имена файлов, разрешения, ZIP
-tests/          node:test и браузерный стенд
+background.js   service worker: settings, download redirects
+content.js      page scanner
+ui/             popup, settings, download tab
+shared/         downloading, file names, permissions, ZIP
+tests/          node:test and browser test bench
 ```
 
-## Лицензия
+## License
 
 [CC BY-NC-ND 4.0](LICENSE.txt) © Clarence Everhart (qlarens)
