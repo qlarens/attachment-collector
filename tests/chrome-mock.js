@@ -40,7 +40,7 @@
       query: async () => [{ id: 1, url: base + '/tests/browser.html', title: 'Test attachments' }],
       create: async ({ url }) => {
         const link = document.createElement('a');
-        link.id = 'test-created-tab'; link.textContent = 'Открыть тест загрузки'; link.href = url + '&test=1';
+        link.id = 'test-created-tab'; link.textContent = 'Open the download test'; link.href = url + '&test=1';
         document.body.append(link);
       }
     },
