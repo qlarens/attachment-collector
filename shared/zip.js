@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 function crc32Table() {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n += 1) {
@@ -50,7 +52,7 @@ function concat(parts, totalLength) {
 }
 
 export function createZipBytes(files) {
-  if (files.length > 65535) throw new Error('ZIP без Zip64 поддерживает максимум 65535 файлов.');
+  if (files.length > 65535) throw new Error(t('error.zipTooManyFiles'));
 
   const encoder = new TextEncoder();
   const localParts = [];
@@ -59,7 +61,7 @@ export function createZipBytes(files) {
 
   for (const file of files) {
     const data = file.data instanceof Uint8Array ? file.data : new Uint8Array(file.data);
-    if (data.byteLength > 0xFFFFFFFF) throw new Error(`Файл ${file.name} больше 4 ГБ и требует Zip64.`);
+    if (data.byteLength > 0xFFFFFFFF) throw new Error(t('error.zipFileTooLarge', { name: file.name }));
 
     const nameBytes = encoder.encode(file.name);
     const checksum = crc32(data);
@@ -105,7 +107,7 @@ export function createZipBytes(files) {
     centralParts.push(central);
 
     localOffset += localHeader.length + data.length;
-    if (localOffset > 0xFFFFFFFF) throw new Error('Архив превысил 4 ГБ и требует Zip64. Разбейте загрузку на несколько частей.');
+    if (localOffset > 0xFFFFFFFF) throw new Error(t('error.zipTooLargeSplit'));
   }
 
   const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
@@ -121,7 +123,7 @@ export function createZipBytes(files) {
   writeU16(ev, 20, 0);
 
   const totalLength = localOffset + centralSize + end.length;
-  if (totalLength > 0xFFFFFFFF) throw new Error('Архив превысил 4 ГБ и требует Zip64.');
+  if (totalLength > 0xFFFFFFFF) throw new Error(t('error.zipTooLarge'));
   return concat([...localParts, ...centralParts, end], totalLength);
 }
 

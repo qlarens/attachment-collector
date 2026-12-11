@@ -1,5 +1,6 @@
 import { filterItems } from '../shared/files.js';
 import { downloadOrigins, originPattern } from '../shared/permissions.js';
+import { fillLanguageSelect, getLanguage, loadLanguage, localize, saveLanguage, t, translatePage } from '../shared/i18n.js';
 
 const els = {
   keywords: document.getElementById('keywords'),
@@ -10,6 +11,7 @@ const els = {
   downloadZipBtn: document.getElementById('downloadZipBtn'),
   downloadSeparateBtn: document.getElementById('downloadSeparateBtn'),
   settingsBtn: document.getElementById('settingsBtn'),
+  languageSelect: document.getElementById('languageSelect'),
   fileList: document.getElementById('fileList'),
   emptyState: document.getElementById('emptyState'),
   fileSearch: document.getElementById('fileSearch'),
@@ -66,13 +68,8 @@ function showError(message, persist = true) {
 }
 
 function statusLabel(status) {
-  return {
-    idle: 'Готово к запуску',
-    scanning: 'Сканирование и прокрутка…',
-    finished: 'Сканирование завершено',
-    stopped: 'Остановлено пользователем',
-    error: 'Ошибка'
-  }[status] || status || 'Готово';
+  if (['idle', 'scanning', 'finished', 'stopped', 'error'].includes(status)) return t(`status.${status}`);
+  return status || t('status.ready');
 }
 
 function renderState(state) {
@@ -81,7 +78,7 @@ function renderState(state) {
   const visibleItems = filterItems(items, els.fileSearch.value);
   const downloadable = visibleItems.filter((item) => !item.unavailable);
   const status = state?.status || 'idle';
-  const signature = `${status}|${items.length}|${state?.updatedAt || 0}|${state?.stats?.round || 0}|${els.fileSearch.value}`;
+  const signature = `${getLanguage()}|${status}|${items.length}|${state?.updatedAt || 0}|${state?.stats?.round || 0}|${els.fileSearch.value}`;
 
   els.statusText.textContent = statusLabel(status);
   els.countValue.textContent = String(items.length);
@@ -91,18 +88,20 @@ function renderState(state) {
   els.stopBtn.disabled = status !== 'scanning';
   els.downloadZipBtn.disabled = downloadable.length === 0 || status === 'scanning';
   els.downloadSeparateBtn.disabled = downloadable.length === 0 || status === 'scanning';
-  els.downloadZipBtn.textContent = `⬇ Скачать ${els.fileSearch.value.trim() ? 'найденное' : 'доступное'} в ZIP (${downloadable.length})`;
-  els.downloadSeparateBtn.textContent = `Скачать по отдельности (${downloadable.length})`;
+  const count = downloadable.length;
+  els.downloadZipBtn.textContent = t(els.fileSearch.value.trim() ? 'popup.downloadZipMatches' : 'popup.downloadZipAvailable', { count });
+  els.downloadSeparateBtn.textContent = t('popup.downloadSeparateCount', { count });
   const unavailable = visibleItems.length - downloadable.length;
-  els.searchCount.textContent = `Показано ${visibleItems.length} из ${items.length}${unavailable ? ` · Нет доступа: ${unavailable}` : ''}`;
-  showError(state?.error || actionError, false);
+  els.searchCount.textContent = t(unavailable ? 'popup.shownNoAccess' : 'popup.shown',
+    { shown: visibleItems.length, total: items.length, count: unavailable });
+  showError(localize(state?.error) || actionError, false);
 
   if (signature === lastRenderSignature) return;
   lastRenderSignature = signature;
 
   els.fileList.textContent = '';
   els.emptyState.classList.toggle('hidden', visibleItems.length > 0);
-  els.emptyState.textContent = items.length ? 'По вашему запросу ничего не найдено.' : 'Список пока пуст.';
+  els.emptyState.textContent = t(items.length ? 'popup.noMatches' : 'popup.empty');
 
   const fragment = document.createDocumentFragment();
   for (const item of visibleItems) {
@@ -119,14 +118,14 @@ function renderState(state) {
 
     const url = document.createElement('div');
     url.className = 'file-url';
-    url.textContent = item.unavailable ? '🔒 Нет доступа к вложению' : item.url;
-    url.title = item.unavailable || item.url;
+    url.textContent = item.unavailable ? t('popup.noAccess') : item.url;
+    url.title = localize(item.unavailable) || item.url;
 
     const remove = document.createElement('button');
     remove.className = 'remove-btn';
     remove.type = 'button';
     remove.textContent = '×';
-    remove.title = 'Удалить из списка';
+    remove.title = t('popup.remove');
     remove.addEventListener('click', async () => {
       await chrome.runtime.sendMessage({ type: 'REMOVE_ITEM', tabId: activeTab.id, itemId: item.id });
       await refreshState();
@@ -153,7 +152,7 @@ async function ensureInjected(tabId) {
   try {
     await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
   } catch (error) {
-    throw new Error(`Не удалось подключиться к странице: ${error.message}`);
+    throw new Error(t('popup.error.inject', { error: error.message }));
   }
 }
 
@@ -164,14 +163,14 @@ async function requestOrigins(origins) {
   try {
     return await chrome.permissions.request({ origins: patterns });
   } catch (error) {
-    throw new Error(`Не удалось запросить доступ к файлам сайта: ${error.message}`);
+    throw new Error(t('popup.error.requestAccess', { error: error.message }));
   }
 }
 
 els.startBtn.addEventListener('click', async () => {
   showError('');
   if (!activeTab || !isSupportedPage(activeTab.url)) {
-    showError('Откройте обычную http/https-страницу вашего сайта. Внутренние страницы Chrome сканировать нельзя.');
+    showError(t('popup.error.unsupportedPage'));
     return;
   }
 
@@ -179,7 +178,7 @@ els.startBtn.addEventListener('click', async () => {
     const pageOrigin = new URL(activeTab.url).origin;
     const granted = await requestOrigins([pageOrigin]);
     if (!granted) {
-      showError('Без разрешения на текущий сайт расширение не сможет собрать ZIP из найденных файлов.');
+      showError(t('popup.error.siteDenied'));
       return;
     }
 
@@ -211,7 +210,7 @@ els.stopBtn.addEventListener('click', async () => {
   try {
     await chrome.tabs.sendMessage(activeTab.id, { type: 'STOP_SCAN' });
   } catch (error) {
-    showError(`Не удалось остановить сканирование: ${error.message}`);
+    showError(t('popup.error.stop', { error: error.message }));
   }
 });
 
@@ -225,6 +224,17 @@ els.settingsBtn.addEventListener('click', () => chrome.runtime.openOptionsPage()
 
 els.fileSearch.addEventListener('input', () => renderState(currentState));
 
+function showActiveTab() {
+  els.siteValue.textContent = activeTab?.url || t('popup.noActiveTab');
+}
+
+els.languageSelect.addEventListener('change', async () => {
+  await saveLanguage(els.languageSelect.value);
+  translatePage();
+  showActiveTab();
+  renderState(currentState);
+});
+
 async function createDownloadJob(mode) {
   showError('');
   const items = filterItems(currentState?.items || [], els.fileSearch.value).filter((item) => !item.unavailable);
@@ -234,7 +244,7 @@ async function createDownloadJob(mode) {
     const origins = downloadOrigins(items, currentState?.sourceUrl || activeTab.url);
     const granted = await chrome.permissions.request({ origins });
     if (!granted) {
-      showError('Для загрузки нужен доступ к адресам найденных файлов. Разрешение не было выдано.');
+      showError(t('popup.error.downloadDenied'));
       return;
     }
 
@@ -260,9 +270,14 @@ els.downloadZipBtn.addEventListener('click', () => createDownloadJob('zip'));
 els.downloadSeparateBtn.addEventListener('click', () => createDownloadJob('separate'));
 
 (async function init() {
+  await loadLanguage();
+  translatePage();
+  fillLanguageSelect(els.languageSelect);
+  renderState(currentState);
+
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   activeTab = tab || null;
-  els.siteValue.textContent = activeTab?.url || 'Активная вкладка не найдена';
+  showActiveTab();
 
   const stored = await chrome.storage.local.get({
     lastKeywords: '',

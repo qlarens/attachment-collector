@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 export function originPattern(value) {
   const url = new URL(value);
   if (!['http:', 'https:'].includes(url.protocol)) return null;
@@ -29,7 +31,7 @@ export async function requireDownloadAccess(items, pageUrl) {
     if (!await chrome.permissions.contains({ origins: [pattern] })) missing.push(pattern);
   }
   if (missing.length) {
-    const error = new Error('Не предоставлен доступ к серверу вложений. Нажмите «Разрешить доступ и повторить», включая доступ к patreonusercontent.com для файлов Patreon.');
+    const error = new Error(t('error.noServerAccess'));
     error.origins = missing;
     throw error;
   }

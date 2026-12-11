@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE, fillLanguageSelect, normalizeLanguage, saveLanguage, setLanguage, t, translatePage } from '../shared/i18n.js';
+
 const DEFAULTS = {
   attachmentSelector: 'a[href], a[download], [data-download-url], [data-attachment-url]',
   extensions: 'zip,rar,7z,tar,gz,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,json,xml,png,jpg,jpeg,gif,webp,mp3,wav,mp4,mov,avi,package,ts4script',
@@ -7,7 +9,8 @@ const DEFAULTS = {
   sameOriginOnly: true,
   strictFileDetection: true,
   archiveName: 'attachments.zip',
-  accentColor: '#7c5cff'
+  accentColor: '#7c5cff',
+  language: DEFAULT_LANGUAGE
 };
 
 const fields = Object.fromEntries(Object.keys(DEFAULTS).map((key) => [key, document.getElementById(key)]));
@@ -37,9 +40,22 @@ function applyAccent(value) {
   picker.value = hex;
 }
 
+function applyLanguage(value) {
+  setLanguage(value);
+  translatePage();
+  fillLanguageSelect(fields.language);
+}
+
+function showStatus(key) {
+  status.textContent = t(key);
+  setTimeout(() => { status.textContent = ''; }, 1800);
+}
+
 async function load() {
   const values = await chrome.storage.local.get(DEFAULTS);
+  applyLanguage(values.language);
   for (const [key, defaultValue] of Object.entries(DEFAULTS)) {
+    if (key === 'language') continue;
     const el = fields[key];
     if (typeof defaultValue === 'boolean') el.checked = Boolean(values[key]);
     else el.value = values[key];
@@ -50,7 +66,7 @@ async function load() {
 async function save() {
   const typedAccent = String(fields.accentColor.value || '').trim();
   if (!/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i.test(typedAccent)) {
-    status.textContent = 'HEX-цвет должен быть в формате #RRGGBB или #RGB.';
+    status.textContent = t('options.error.hex');
     return;
   }
 
@@ -63,23 +79,27 @@ async function save() {
     sameOriginOnly: fields.sameOriginOnly.checked,
     strictFileDetection: fields.strictFileDetection.checked,
     archiveName: fields.archiveName.value.trim() || DEFAULTS.archiveName,
-    accentColor: normalizeHex(typedAccent)
+    accentColor: normalizeHex(typedAccent),
+    language: normalizeLanguage(fields.language.value)
   };
 
   try {
     document.querySelector(values.attachmentSelector);
   } catch (error) {
-    status.textContent = `Ошибка CSS-селектора: ${error.message}`;
+    status.textContent = t('options.error.selector', { error: error.message });
     return;
   }
 
   await chrome.storage.local.set(values);
   applyAccent(values.accentColor);
-  status.textContent = 'Сохранено.';
-  setTimeout(() => { status.textContent = ''; }, 1800);
+  showStatus('options.saved');
 }
 
 picker.addEventListener('input', () => applyAccent(picker.value));
+// The language applies and is stored at once, like a switch in the popup.
+fields.language.addEventListener('change', async () => {
+  applyLanguage(await saveLanguage(fields.language.value));
+});
 fields.accentColor.addEventListener('input', () => {
   if (/^#?[0-9a-f]{6}$/i.test(fields.accentColor.value.trim())) applyAccent(fields.accentColor.value);
 });
@@ -88,8 +108,7 @@ document.getElementById('saveBtn').addEventListener('click', save);
 document.getElementById('resetBtn').addEventListener('click', async () => {
   await chrome.storage.local.set(DEFAULTS);
   await load();
-  status.textContent = 'Настройки сброшены.';
-  setTimeout(() => { status.textContent = ''; }, 1800);
+  showStatus('options.wasReset');
 });
 
 load();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,55 +13,58 @@
         <div class="eyebrow">GENE's TOOLS</div>
         <h1>Attachment Collector <span>by Clarence Everhart (qlarens)</span></h1>
       </div>
-      <button id="settingsBtn" class="icon-btn" title="Настройки" aria-label="Настройки">⚙</button>
+      <div class="header-actions">
+        <select id="languageSelect" class="language-select" title="Language" aria-label="Language" data-i18n-title="language.label" data-i18n-aria-label="language.label"></select>
+        <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings" data-i18n-title="popup.settings" data-i18n-aria-label="popup.settings">⚙</button>
+      </div>
     </header>
 
     <section class="panel filters-panel">
-      <label for="keywords">Слова для отбора</label>
-      <textarea id="keywords" rows="2" placeholder="Например: alpha, package, v2"></textarea>
-      <p class="hint">Файл попадёт в список, если содержит хотя бы одно слово. Пустое поле = брать всё.</p>
+      <label for="keywords" data-i18n="popup.keywords">Include words</label>
+      <textarea id="keywords" rows="2" placeholder="For example: alpha, package, v2" data-i18n-placeholder="popup.keywordsPlaceholder"></textarea>
+      <p class="hint" data-i18n="popup.keywordsHint">A file is listed if it contains at least one of these words. Leave empty to take everything.</p>
 
-      <label class="exclude-label" for="excludeKeywords">Не учитывать слова</label>
-      <textarea id="excludeKeywords" rows="2" placeholder="Например: preview, old, deprecated"></textarea>
-      <p class="hint">Если имя файла или URL содержит хотя бы одно из этих слов, вложение будет пропущено.</p>
+      <label class="exclude-label" for="excludeKeywords" data-i18n="popup.excludeKeywords">Exclude words</label>
+      <textarea id="excludeKeywords" rows="2" placeholder="For example: preview, old, deprecated" data-i18n-placeholder="popup.excludeKeywordsPlaceholder"></textarea>
+      <p class="hint" data-i18n="popup.excludeKeywordsHint">If the file name or URL contains any of these words, the attachment is skipped.</p>
 
       <div class="button-row">
-        <button id="startBtn" class="btn primary">▶ Старт</button>
-        <button id="stopBtn" class="btn">■ Стоп</button>
+        <button id="startBtn" class="btn primary" data-i18n="popup.start">▶ Start</button>
+        <button id="stopBtn" class="btn" data-i18n="popup.stop">■ Stop</button>
       </div>
     </section>
 
     <section class="status-card">
       <div class="status-line">
         <span id="statusDot" class="dot"></span>
-        <strong id="statusText">Готово к запуску</strong>
+        <strong id="statusText" data-i18n="status.idle">Ready to start</strong>
       </div>
       <div class="stats">
-        <span><b id="countValue">0</b> файлов</span>
-        <span>Раунд: <b id="roundValue">0</b></span>
+        <span><span data-i18n="popup.found">Found:</span> <b id="countValue">0</b></span>
+        <span><span data-i18n="popup.round">Round:</span> <b id="roundValue">0</b></span>
       </div>
-      <div id="siteValue" class="site">Откройте страницу сайта и нажмите «Старт».</div>
+      <div id="siteValue" class="site" data-i18n="popup.siteHint">Open a website page and click “Start”.</div>
       <div id="errorBox" class="error hidden"></div>
     </section>
 
     <section class="list-section">
       <div class="list-header">
-        <span>Найденные вложения</span>
-        <button id="clearBtn" class="text-btn">Очистить</button>
+        <span data-i18n="popup.listTitle">Found attachments</span>
+        <button id="clearBtn" class="text-btn" data-i18n="popup.clear">Clear</button>
       </div>
       <div class="search-panel">
-        <label for="fileSearch">Поиск в найденных файлах</label>
-        <input id="fileSearch" type="search" placeholder="Имя файла, .package, .rar…" autocomplete="off">
-        <div id="searchCount" class="hint" aria-live="polite">Показано 0 из 0</div>
+        <label for="fileSearch" data-i18n="popup.search">Search found files</label>
+        <input id="fileSearch" type="search" placeholder="File name, .package, .rar…" data-i18n-placeholder="popup.searchPlaceholder" autocomplete="off">
+        <div id="searchCount" class="hint" aria-live="polite">Showing 0 of 0</div>
       </div>
-      <div id="emptyState" class="empty">Список пока пуст.</div>
+      <div id="emptyState" class="empty" data-i18n="popup.empty">The list is empty.</div>
       <div id="fileList" class="file-list"></div>
     </section>
 
     <footer class="footer">
-      <button id="downloadZipBtn" class="btn primary wide">⬇ Скачать всё в ZIP</button>
-      <button id="downloadSeparateBtn" class="btn wide">Скачать по отдельности</button>
-      <div class="footer-note">Скачиваются доступные файлы, показанные в списке · by Clarence Everhart (qlarens)</div>
+      <button id="downloadZipBtn" class="btn primary wide" data-i18n="popup.downloadZip">⬇ Download all as ZIP</button>
+      <button id="downloadSeparateBtn" class="btn wide" data-i18n="popup.downloadSeparate">Download separately</button>
+      <div class="footer-note"><span data-i18n="popup.footer">Downloads the available files shown in the list</span> · by Clarence Everhart (qlarens)</div>
     </footer>
   </main>
 

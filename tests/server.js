@@ -21,7 +21,7 @@ const server = http.createServer(async (req, res) => {
   if (!target.startsWith(root.endsWith(sep) ? root : root + sep)) { res.writeHead(403); res.end(); return; }
   try {
     let data = await readFile(target);
-    if (url.searchParams.has('test') && ['popup.html', 'archive.html'].some((name) => target.endsWith(name))) {
+    if (url.searchParams.has('test') && ['popup.html', 'options.html', 'archive.html'].some((name) => target.endsWith(name))) {
       data = Buffer.from(data.toString().replace('<head>', '<head><script src="/tests/chrome-mock.js"></script>'));
     }
     res.setHeader('Content-Type', ({ '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json' })[extname(target)] || 'application/octet-stream');

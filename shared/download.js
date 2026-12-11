@@ -1,13 +1,14 @@
 import { extensionOf, filenameFromDisposition, filenameFromUrl, sanitizeFilename } from './files.js';
 import { fetchInPage } from './page-fetch.js';
 import { isPatreon, originPattern, requireDownloadAccess } from './permissions.js';
+import { localize, t } from './i18n.js';
 
 const HTML_EXTENSIONS = new Set(['html', 'htm', 'xhtml']);
 const ROUTE_EXTENSIONS = new Set(['php', 'asp', 'aspx', 'jsp', 'html', 'htm']);
 
 export class PermissionError extends Error {
   constructor(origin) {
-    super(`Нужен доступ к серверу файлов ${origin}. Нажмите «Разрешить доступ и повторить».`);
+    super(t('error.needFileServer', { origin }));
     this.origins = [originPattern(origin)];
   }
 }
@@ -16,7 +17,7 @@ async function fetchInExtension(url) {
   await requireDownloadAccess([{ url }]);
   const seen = new Set();
   for (let hop = 0; hop < 6; hop++) {
-    if (seen.has(url)) throw new Error('Циклическое перенаправление загрузки.');
+    if (seen.has(url)) throw new Error(t('error.redirectLoop'));
     seen.add(url);
     const origin = new URL(url).origin;
     if (!await chrome.permissions.contains({ origins: [originPattern(url)] })) throw new PermissionError(origin);
@@ -36,15 +37,14 @@ async function fetchInExtension(url) {
       url = redirect.url;
     }
   }
-  throw new Error('Слишком много перенаправлений загрузки.');
+  throw new Error(t('error.tooManyRedirects'));
 }
 
 export function inspectResponse(response, item) {
   if (response.status < 200 || response.status >= 300) {
-    const help = [401, 403].includes(response.status) ? ' Откройте сайт и проверьте вход в аккаунт и доступ к вложению.' : '';
-    throw new Error(`HTTP ${response.status}.${help}`);
+    throw new Error(t([401, 403].includes(response.status) ? 'error.httpDenied' : 'error.http', { status: response.status }));
   }
-  if (response.status === 206 || response.headers.get('content-range')) throw new Error('Сервер вернул только часть файла. Повторите загрузку.');
+  if (response.status === 206 || response.headers.get('content-range')) throw new Error(t('error.partial'));
   const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   const serverName = filenameFromDisposition(response.headers.get('content-disposition') || '');
   const expectedExt = extensionOf(item.filename);
@@ -58,17 +58,17 @@ export function inspectResponse(response, item) {
   const xmlLike = /^<\?xml\b/.test(prefix) || ['application/xml', 'text/xml'].includes(mime);
   if ((jsonLike && expectedExt !== 'json' && /["'](?:error|errors|message)["']\s*:/i.test(prefix)) ||
       (xmlLike && expectedExt !== 'xml' && /<Error[\s>]/i.test(prefix))) {
-    throw new Error('Сервер вернул сообщение об ошибке вместо вложения. Обновите страницу и повторите поиск.');
+    throw new Error(t('error.errorMessage'));
   }
   if (expectedExt && !['txt', 'csv', 'json', 'xml', 'html', 'htm', 'xhtml', 'md', 'log'].includes(expectedExt) &&
       /^(?:access denied|unauthorized|forbidden|not found|error\s*[:\d]|too many requests)\b/i.test(prefix)) {
-    throw new Error('Сервер вернул текст ошибки вместо файла. Проверьте доступ к вложению.');
+    throw new Error(t('error.errorText'));
   }
   const urlName = filenameFromUrl(response.url || item.url);
   const filename = serverName || (expectedExt ? item.filename :
     (extensionOf(urlName) && !ROUTE_EXTENSIONS.has(extensionOf(urlName)) ? urlName : item.filename)) || 'attachment';
   if (!response.bytes.length && !['txt', 'csv', 'json', 'xml', 'md', 'log'].includes(extensionOf(filename))) {
-    throw new Error('Сервер вернул пустой файл. Повторите загрузку.');
+    throw new Error(t('error.emptyFile'));
   }
   return { kind: 'file', filename: sanitizeFilename(filename), bytes: response.bytes };
 }
@@ -94,22 +94,20 @@ export function resolveDownloadLink(html, baseUrl, filename) {
   }
   const best = Math.max(0, ...candidates.values());
   const matches = [...candidates].filter(([, score]) => score === best);
-  if (matches.length !== 1) throw new Error(matches.length > 1
-    ? 'На странице несколько ссылок на файл. Не удалось однозначно определить вложение.'
-    : 'Вместо файла сайт вернул HTML-страницу. Откройте исходную страницу, проверьте вход и доступ к файлу, затем повторите поиск.');
+  if (matches.length !== 1) throw new Error(t(matches.length > 1 ? 'error.ambiguousLinks' : 'error.htmlInsteadOfFile'));
   return matches[0][0];
 }
 
 export async function downloadAttachment(item, options = {}) {
-  if (item.unavailable) throw new Error(item.unavailable);
+  if (item.unavailable) throw new Error(localize(item.unavailable));
   const pageUrl = item.pageUrl || options.pageUrl;
   const pageFetch = options.pageFetch || fetchInPage;
   const extensionFetch = options.extensionFetch || fetchInExtension;
   let url = item.url;
   const visited = new Set();
   for (let hop = 0; hop < 4; hop++) {
-    if (!/^https?:\/\//i.test(url)) throw new Error('Неподдерживаемый адрес вложения.');
-    if (visited.has(url)) throw new Error('Сайт перенаправляет загрузку по кругу. Обновите список вложений.');
+    if (!/^https?:\/\//i.test(url)) throw new Error(t('error.unsupportedUrl'));
+    if (visited.has(url)) throw new Error(t('error.siteLoop'));
     visited.add(url);
     const transports = [];
     // Same-origin requests use the open page's cookies and Referer first.
@@ -146,11 +144,14 @@ export async function downloadAttachment(item, options = {}) {
     if (nextUrl) { url = nextUrl; continue; }
     if (permissionError) throw permissionError;
     if (lastError instanceof TypeError || lastError?.name === 'TimeoutError' || /failed to fetch/i.test(lastError?.message || '')) {
-      throw new Error(`Не удалось получить файл с ${new URL(url).hostname}.${networkErrors.size ? ` Браузер: ${[...networkErrors].join(', ')}.` : ''} Проверьте доступ расширения к сайту и серверу файлов, затем повторите загрузку.`);
+      const host = new URL(url).hostname;
+      throw new Error(networkErrors.size
+        ? t('error.fetchFailedBrowser', { host, errors: [...networkErrors].join(', ') })
+        : t('error.fetchFailed', { host }));
     }
-    throw lastError || new Error('Не удалось загрузить вложение.');
+    throw lastError || new Error(t('error.downloadFailed'));
   }
-  throw new Error('Слишком много промежуточных страниц перед файлом. Обновите список вложений.');
+  throw new Error(t('error.tooManyPages'));
 }
 
 // Keep the blob alive until Chrome reports completion, including slow saves.
@@ -162,7 +163,7 @@ export async function saveBlob(blob, filename, saveAs = false) {
   const done = new Promise((resolve) => { resolveDone = resolve; });
   const finish = (state, error) => {
     if (state === 'complete') resolveDone();
-    if (state === 'interrupted') resolveDone(new Error(`Сохранение прервано: ${error || 'загрузка отменена'}`));
+    if (state === 'interrupted') resolveDone(new Error(t('error.saveInterrupted', { reason: error || t('error.downloadCanceled') })));
   };
   const listener = (delta) => {
     if (!delta.state) return;

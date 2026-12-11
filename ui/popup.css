@@ -21,14 +21,17 @@ body {
   color: var(--text);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-button, textarea, input { font: inherit; }
+button, textarea, input, select { font: inherit; }
 button { cursor: pointer; }
 .app { padding: 18px; }
 .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .eyebrow { font-size: 10px; letter-spacing: .16em; color: var(--muted); font-weight: 800; }
 h1 { margin: 3px 0 0; font-size: 21px; }
-h1 span { font-size: 11px; color: var(--muted); font-weight: 650; }
+h1 span { font-size: 11px; color: var(--muted); font-weight: 650; white-space: nowrap; }
+.header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 .icon-btn { width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text); }
+.language-select { height: 38px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text); padding: 0 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.language-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .panel, .status-card, .list-section { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
 .panel { padding: 14px; }
 label { display: block; font-weight: 700; margin-bottom: 8px; }

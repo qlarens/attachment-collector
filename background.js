@@ -7,7 +7,8 @@ const DEFAULT_SETTINGS = {
   sameOriginOnly: true,
   strictFileDetection: true,
   archiveName: 'attachments.zip',
-  accentColor: '#7c5cff'
+  accentColor: '#7c5cff',
+  language: 'en'
 };
 
 // Observe extension downloads and explicitly tracked source-tab requests. A CDN may require a new
@@ -87,7 +88,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const tabId = message.tabId ?? sender.tab?.id;
 
     if (message.type === 'PREPARE_PAGE_DOWNLOAD' || message.type === 'GET_DOWNLOAD_REDIRECT') {
-      if (!sender.url?.startsWith(chrome.runtime.getURL(''))) throw new Error('Недопустимый отправитель.');
+      if (!sender.url?.startsWith(chrome.runtime.getURL(''))) throw new Error('Invalid sender.');
       const key = Number.isInteger(message.sourceTabId) ? `${message.sourceTabId}:${message.url}` : message.url;
       if (message.type === 'PREPARE_PAGE_DOWNLOAD') {
         pageDownloadRequests.set(key, { origin: new URL(message.pageUrl).origin, at: Date.now() });

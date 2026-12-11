@@ -2,6 +2,7 @@ import { createZipBlob } from '../shared/zip.js';
 import { downloadAttachment, saveBlob } from '../shared/download.js';
 import { makeUniqueName, sanitizeFilename } from '../shared/files.js';
 import { downloadOrigins } from '../shared/permissions.js';
+import { loadLanguage, t, translatePage } from '../shared/i18n.js';
 
 const els = Object.fromEntries(['summary', 'progressBar', 'statusText', 'counter', 'currentFile', 'errorBox', 'startBtn',
   'closeBtn', 'failedSection', 'failedList', 'retryBtn', 'permissionBtn', 'heading', 'modeNote'].map((id) => [id, document.getElementById(id)]));
@@ -51,17 +52,17 @@ async function runDownload(items = job?.items) {
   try {
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
-      els.statusText.textContent = 'Загрузка и проверка файлов…';
+      els.statusText.textContent = t('archive.checking');
       setProgress(i, items.length, item.filename);
       try {
         const file = await downloadAttachment(item, { tabId: job.tabId, pageUrl: job.sourceUrl });
         const name = makeUniqueName(file.filename, usedNames);
         if (separate) {
-          els.statusText.textContent = 'Сохранение файла…';
+          els.statusText.textContent = t('archive.savingFile');
           await saveBlob(new Blob([file.bytes], { type: 'application/octet-stream' }), `Attachment Collector/${name}`);
           saved++;
         } else {
-          if (loadedBytes + file.bytes.byteLength > 0xF0000000) throw new Error('Архив приблизился к пределу 4 ГБ. Скачайте этот файл отдельно или другой партией.');
+          if (loadedBytes + file.bytes.byteLength > 0xF0000000) throw new Error(t('archive.error.zipLimit'));
           loadedBytes += file.bytes.byteLength;
           files.push({ name, data: file.bytes, date: new Date() });
         }
@@ -71,17 +72,17 @@ async function runDownload(items = job?.items) {
       setProgress(i + 1, items.length, item.filename);
     }
     if (!separate && files.length) {
-      els.statusText.textContent = 'Формирование и сохранение ZIP…';
+      els.statusText.textContent = t('archive.savingZip');
       const archiveName = sanitizeFilename(job.archiveName || 'attachments.zip').replace(/\.zip$/i, '') + '.zip';
       await saveBlob(createZipBlob(files), archiveName, true);
       saved = files.length;
     }
-    els.statusText.textContent = saved ? `Сохранено файлов: ${saved}` : 'Файлы не сохранены';
-    els.currentFile.textContent = failed.length ? `Не удалось скачать: ${failed.length}. Можно повторить только эти файлы.` : 'Все файлы сохранены.';
-    if (!saved && failed.length) showError('Не удалось скачать файлы. Причины указаны ниже; страницы ошибок не сохранялись как вложения.');
+    els.statusText.textContent = saved ? t('archive.savedCount', { count: saved }) : t('archive.nothingSaved');
+    els.currentFile.textContent = failed.length ? t('archive.failedCount', { count: failed.length }) : t('archive.allSaved');
+    if (!saved && failed.length) showError(t('archive.error.allFailed'));
   } catch (error) {
     showError(error.message || String(error));
-    els.statusText.textContent = 'Ошибка сохранения';
+    els.statusText.textContent = t('archive.error.save');
   } finally {
     renderFailed(failed);
     running = false;
@@ -96,7 +97,7 @@ async function requestAndRun(items = job?.items, extraOrigins = []) {
     const origins = [...new Set([...downloadOrigins(items, job.sourceUrl), ...extraOrigins])];
     const granted = await chrome.permissions.request({ origins });
     if (granted) await runDownload(items);
-    else showError('Доступ не предоставлен. Для вложений Patreon разрешите доступ к patreon.com и patreonusercontent.com.');
+    else showError(t('archive.error.denied'));
   } catch (error) { showError(error.message || String(error)); }
 }
 
@@ -116,23 +117,24 @@ window.addEventListener('beforeunload', (event) => {
   const id = new URLSearchParams(location.search).get('job');
   const key = id ? `downloadJob:${id}` : 'archiveJob';
   const [stored, settings] = await Promise.all([
-    chrome.storage.session.get(key), chrome.storage.local.get({ accentColor: '#7c5cff' })
+    chrome.storage.session.get(key), chrome.storage.local.get({ accentColor: '#7c5cff' }), loadLanguage()
   ]);
+  translatePage();
   const accent = /^#[0-9a-f]{6}$/i.test(settings.accentColor) ? settings.accentColor : '#7c5cff';
   document.documentElement.style.setProperty('--accent', accent);
   document.documentElement.style.setProperty('--accent-2', `color-mix(in srgb, ${accent} 82%, black)`);
   job = stored[key];
   if (!job?.items?.length) {
-    els.summary.textContent = 'Задание не найдено. Вернитесь к расширению и снова выберите скачивание.';
+    els.summary.textContent = t('archive.error.noJob');
     els.startBtn.disabled = true;
     return;
   }
   const separate = job.mode === 'separate';
-  els.heading.textContent = separate ? 'Скачивание файлов' : 'Сборка ZIP-архива';
+  els.heading.textContent = t(separate ? 'archive.separateTitle' : 'archive.zipTitle');
   document.title = `${els.heading.textContent} — Attachment Collector`;
-  els.startBtn.textContent = separate ? 'Скачать файлы' : 'Собрать ZIP';
-  els.summary.textContent = `Выбрано файлов: ${job.items.length}. Оставьте исходную страницу открытой до завершения загрузки.`;
-  if (separate) els.modeNote.textContent = 'Файлы сохраняются по одному в папку Attachment Collector внутри загрузок, с исходными расширениями.';
-  els.statusText.textContent = 'Готово к загрузке';
+  els.startBtn.textContent = t(separate ? 'archive.downloadFiles' : 'archive.buildZip');
+  els.summary.textContent = t('archive.summary', { count: job.items.length });
+  if (separate) els.modeNote.textContent = t('archive.separateNote');
+  els.statusText.textContent = t('archive.readyToDownload');
   setProgress(0, job.items.length);
 })().catch((error) => { showError(error.message); els.startBtn.disabled = true; });

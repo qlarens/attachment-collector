@@ -1,40 +1,40 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Сборка ZIP — Attachment Collector</title>
+  <title data-i18n="archive.pageTitle">Building ZIP — Attachment Collector</title>
   <link rel="stylesheet" href="archive.css">
 </head>
 <body>
   <main class="wrap">
     <div class="badge">GENE's TOOLS · BY CLARENCE EVERHART (QLARENS)</div>
-    <h1 id="heading">Сборка ZIP-архива</h1>
-    <p id="summary">Подготовка…</p>
+    <h1 id="heading" data-i18n="archive.zipTitle">Building ZIP archive</h1>
+    <p id="summary" data-i18n="archive.preparing">Preparing…</p>
 
     <section class="card">
       <div class="bar"><div id="progressBar"></div></div>
       <div class="status-row">
-        <strong id="statusText">Загрузка файлов…</strong>
+        <strong id="statusText" data-i18n="archive.loading">Loading files…</strong>
         <span id="counter">0 / 0</span>
       </div>
       <div id="currentFile" class="current"></div>
       <div id="errorBox" class="error hidden"></div>
       <div class="actions">
-        <button id="startBtn" class="primary">Собрать ZIP</button>
-        <button id="retryBtn" class="hidden">Повторить неудачные</button>
-        <button id="permissionBtn" class="primary hidden">Разрешить доступ и повторить</button>
-        <button id="closeBtn">Закрыть вкладку</button>
+        <button id="startBtn" class="primary" data-i18n="archive.buildZip">Build ZIP</button>
+        <button id="retryBtn" class="hidden" data-i18n="archive.retry">Retry failed</button>
+        <button id="permissionBtn" class="primary hidden" data-i18n="archive.allowAndRetry">Allow access and retry</button>
+        <button id="closeBtn" data-i18n="archive.close">Close tab</button>
       </div>
     </section>
 
     <section id="failedSection" class="card hidden">
-      <h2>Не удалось загрузить</h2>
+      <h2 data-i18n="archive.failedTitle">Failed to download</h2>
       <div id="failedList" class="failed"></div>
     </section>
 
-    <p id="modeNote" class="note">ZIP создаётся локально в памяти браузера. Для очень больших наборов файлов лучше использовать несколько меньших партий.</p>
-      <p class="credit">Attachment Collector 1.2.1 · by Clarence Everhart (qlarens)</p>
+    <p id="modeNote" class="note" data-i18n="archive.zipNote">The ZIP is built locally in browser memory. For very large sets of files, use several smaller batches.</p>
+    <p class="credit">Attachment Collector 1.3.0 · by Clarence Everhart (qlarens)</p>
   </main>
   <script type="module" src="archive.js"></script>
 </body>

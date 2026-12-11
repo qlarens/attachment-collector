@@ -7,7 +7,7 @@
       { id: 'a', filename: 'Twistedcat_Imogen_Hair.package', url: base + '/fixture/package', pageUrl: base + '/tests/browser.html' },
       { id: 'b', filename: 'Архив коллекции.rar', url: base + '/fixture/rar' },
       { id: 'c', filename: 'model.blend', url: base + '/fixture/custom' },
-      { id: 'd', filename: 'Locked.package', url: base + '/locked', unavailable: 'Нет доступа к публикации Patreon' },
+      { id: 'd', filename: 'Locked.package', url: base + '/locked', unavailable: { key: 'unavailable.patreonPreview' } },
       { id: 'e', filename: 'Error.package', url: base + '/fixture/html' }
     ]
   };

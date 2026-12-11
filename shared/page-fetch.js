@@ -1,8 +1,11 @@
+import { localize, t } from './i18n.js';
+
 // Functions passed to executeScript must be self-contained. Bytes stay in the
 // isolated world and cross Chrome's JSON boundary only as bounded base64 chunks.
+// They report their own errors as { key } messages for the extension page to translate.
 async function startPageFetch(url, pageUrl) {
   try {
-    if (location.origin !== new URL(pageUrl).origin) throw new Error('Исходная вкладка перешла на другой сайт. Откройте страницу вложений и повторите поиск.');
+    if (location.origin !== new URL(pageUrl).origin) return { error: { key: 'error.sourceNavigated' } };
     const response = await fetch(url, {
       credentials: 'include', cache: 'no-store', redirect: 'follow',
       referrer: pageUrl, signal: AbortSignal.timeout(120_000)
@@ -20,7 +23,7 @@ async function startPageFetch(url, pageUrl) {
 
 function readPageChunk(token, offset, length) {
   const entry = globalThis.__GENE_DOWNLOAD_BYTES__?.get(token);
-  if (!entry) return { error: 'Данные загрузки потеряны. Не закрывайте и не обновляйте исходную вкладку.' };
+  if (!entry) return { error: { key: 'error.sourceDataLost' } };
   let binary = '';
   const chunk = entry.bytes.subarray(offset, offset + length);
   for (let i = 0; i < chunk.length; i += 8192) binary += String.fromCharCode(...chunk.subarray(i, i + 8192));
@@ -42,8 +45,8 @@ export async function fetchInPage(url, { tabId, pageUrl }) {
       target: documentId ? { tabId, documentIds: [documentId] } : { tabId, frameIds: [0] },
       world: 'ISOLATED', func, args
     });
-    if (!results[0]?.result) throw new Error('Исходная вкладка недоступна. Оставьте страницу вложений открытой.');
-    if (results[0].result.error) throw new Error(results[0].result.error);
+    if (!results[0]?.result) throw new Error(t('error.sourceUnavailable'));
+    if (results[0].result.error) throw new Error(localize(results[0].result.error));
     return results[0];
   };
   let started;

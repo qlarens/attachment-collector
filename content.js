@@ -18,6 +18,14 @@
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  // The content script cannot load the extension's translations, so messages
+  // are sent as { key, params } and translated by the popup in its language.
+  function localizedError(key, params) {
+    const error = new Error(key);
+    error.localized = { key, params };
+    return error;
+  }
+
   function normalizeKeywords(rawKeywords) {
     return (rawKeywords || [])
       .map((value) => String(value).trim().toLowerCase())
@@ -111,7 +119,7 @@
     try {
       nodes = document.querySelectorAll(settings.attachmentSelector);
     } catch (error) {
-      throw new Error(`Некорректный CSS-селектор: ${error.message}`);
+      throw localizedError('error.invalidSelector', { error: error.message });
     }
 
     const extensions = String(settings.extensions || '')
@@ -139,7 +147,7 @@
         url: url.href,
         pageUrl: location.href,
         unavailable: /(^|\.)patreon\.com$/i.test(url.hostname) && element.getAttribute('data-tag') === 'post-attachment-preview'
-          ? 'Patreon показывает превью закрытого вложения. Войдите в аккаунт с доступом к публикации и повторите поиск.' : null,
+          ? { key: 'unavailable.patreonPreview' } : null,
         discoveredAt: Date.now()
       });
     }
@@ -238,7 +246,7 @@
         await sendStatus('finished', { round, stagnantRounds: stagnant });
       }
     } catch (error) {
-      await sendStatus('error', { round, stagnantRounds: stagnant }, error.message || String(error));
+      await sendStatus('error', { round, stagnantRounds: stagnant }, error.localized || error.message || String(error));
     } finally {
       running = false;
     }

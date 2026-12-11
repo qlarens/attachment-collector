@@ -29,12 +29,13 @@ test('rejects HTML responses instead of silently storing identical error pages',
 });
 
 test('rejects partial, empty, denied and structured error responses', () => {
-  assert.throws(() => inspectResponse(response(bytes, {}, 206), item), /часть файла/);
-  assert.throws(() => inspectResponse(response(bytes, { 'content-range': 'bytes 0-9/50' }), item), /часть файла/);
-  assert.throws(() => inspectResponse(response(new Uint8Array()), item), /пустой/);
-  assert.throws(() => inspectResponse(response(bytes, {}, 403), item), /HTTP 403/);
-  assert.throws(() => inspectResponse(response('{"error":"expired"}'), item), /сообщение об ошибке/);
-  assert.throws(() => inspectResponse(response('<?xml version="1.0"?><Error><Code>AccessDenied</Code></Error>'), item), /сообщение об ошибке/);
+  assert.throws(() => inspectResponse(response(bytes, {}, 206), item), /only part of the file/);
+  assert.throws(() => inspectResponse(response(bytes, { 'content-range': 'bytes 0-9/50' }), item), /only part of the file/);
+  assert.throws(() => inspectResponse(response(new Uint8Array()), item), /empty file/);
+  assert.throws(() => inspectResponse(response(bytes, {}, 403), item), /HTTP 403\. Open the site/);
+  assert.throws(() => inspectResponse(response(bytes, {}, 500), item), /^Error: HTTP 500\.$/);
+  assert.throws(() => inspectResponse(response('{"error":"expired"}'), item), /error message instead of the attachment/);
+  assert.throws(() => inspectResponse(response('<?xml version="1.0"?><Error><Code>AccessDenied</Code></Error>'), item), /error message instead of the attachment/);
   assert.equal(inspectResponse(response('{"message":"valid attachment"}'), { ...item, filename: 'data.json' }).kind, 'file');
 });
 
@@ -66,7 +67,7 @@ test('uses the authenticated source tab first, with extension fallback for CORS'
 
 test('never fetches Patreon preview links marked unavailable', async () => {
   let called = false;
-  await assert.rejects(downloadAttachment({ ...item, unavailable: 'Нет доступа' }, { extensionFetch: () => { called = true; } }), /Нет доступа/);
+  await assert.rejects(downloadAttachment({ ...item, unavailable: { key: 'unavailable.patreonPreview' } }, { extensionFetch: () => { called = true; } }), /preview of a locked attachment/);
   assert.equal(called, false);
 });
 
