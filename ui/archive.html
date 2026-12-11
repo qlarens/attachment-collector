@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сборка ZIP — Attachment Collector</title>
+  <link rel="stylesheet" href="archive.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="badge">GENE's TOOLS · BY CLARENCE EVERHART (QLARENS)</div>
+    <h1 id="heading">Сборка ZIP-архива</h1>
+    <p id="summary">Подготовка…</p>
+
+    <section class="card">
+      <div class="bar"><div id="progressBar"></div></div>
+      <div class="status-row">
+        <strong id="statusText">Загрузка файлов…</strong>
+        <span id="counter">0 / 0</span>
+      </div>
+      <div id="currentFile" class="current"></div>
+      <div id="errorBox" class="error hidden"></div>
+      <div class="actions">
+        <button id="startBtn" class="primary">Собрать ZIP</button>
+        <button id="retryBtn" class="hidden">Повторить неудачные</button>
+        <button id="permissionBtn" class="primary hidden">Разрешить доступ и повторить</button>
+        <button id="closeBtn">Закрыть вкладку</button>
+      </div>
+    </section>
+
+    <section id="failedSection" class="card hidden">
+      <h2>Не удалось загрузить</h2>
+      <div id="failedList" class="failed"></div>
+    </section>
+
+    <p id="modeNote" class="note">ZIP создаётся локально в памяти браузера. Для очень больших наборов файлов лучше использовать несколько меньших партий.</p>
+      <p class="credit">Attachment Collector 1.2.1 · by Clarence Everhart (qlarens)</p>
+  </main>
+  <script type="module" src="archive.js"></script>
+</body>
+</html>

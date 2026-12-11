@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Настройки — Attachment Collector</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">GENE's TOOLS · BY CLARENCE EVERHART (QLARENS)</div>
+      <h1>Настройки сканирования</h1>
+      <p>Адаптируйте расширение под разметку сайта и выберите собственный цветовой акцент.</p>
+    </header>
+
+    <section class="card accent-card">
+      <div>
+        <h2>Внешний вид</h2>
+        <p class="section-note">Акцент применяется к popup, настройкам и странице сборки ZIP.</p>
+      </div>
+      <div class="accent-control">
+        <input id="accentColorPicker" type="color" aria-label="Выбрать акцентный цвет">
+        <label>HEX-акцент
+          <input id="accentColor" type="text" maxlength="7" placeholder="#7c5cff" spellcheck="false">
+        </label>
+        <div id="accentPreview" class="accent-preview">Aa</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <label>CSS-селектор элементов вложений
+        <input id="attachmentSelector" type="text">
+      </label>
+      <small>По умолчанию проверяются ссылки и элементы с data-download-url/data-attachment-url.</small>
+
+      <label>Расширения файлов
+        <textarea id="extensions" rows="4"></textarea>
+      </label>
+      <small>Через запятую. Используется, когда включено строгое распознавание файлов.</small>
+
+      <div class="grid">
+        <label>Задержка после прокрутки, мс
+          <input id="scrollDelayMs" type="number" min="100" max="10000" step="100">
+        </label>
+        <label>Раундов без изменений до остановки
+          <input id="stagnantRounds" type="number" min="1" max="50">
+        </label>
+        <label>Максимум раундов прокрутки
+          <input id="maxScrollRounds" type="number" min="1" max="5000">
+        </label>
+        <label>Имя ZIP-архива
+          <input id="archiveName" type="text">
+        </label>
+      </div>
+
+      <label class="check"><input id="sameOriginOnly" type="checkbox"> Искать только файлы с того же домена, что и открытая страница</label>
+      <label class="check"><input id="strictFileDetection" type="checkbox"> Считать вложениями только download/data-* ссылки или URL с известным расширением файла</label>
+
+      <div class="actions">
+        <button id="saveBtn" class="primary">Сохранить</button>
+        <button id="resetBtn">Сбросить настройки</button>
+        <span id="status"></span>
+      </div>
+    </section>
+
+    <footer>Attachment Collector 1.2.1 · by Clarence Everhart (qlarens)</footer>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

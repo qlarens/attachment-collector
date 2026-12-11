@@ -1,0 +1,36 @@
+# Generated release packages (attach these to GitHub Releases)
+/dist/
+
+# Generated live-test report
+/tests/patreon-live-result.json
+
+# Dependencies, coverage and logs
+node_modules/
+coverage/
+.nyc_output/
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.p12
+*.pfx
+*.crx
+
+# Editor and assistant workspace state
+.idea/
+.vscode/
+.codex/
+.agents/
+*.swp
+*.swo
+*~
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+desktop.ini

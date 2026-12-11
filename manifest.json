@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Attachment Collector",
+  "version": "1.2.1",
+  "minimum_chrome_version": "106",
+  "description": "Собирает ссылки на вложения на открытой странице, фильтрует их по включающим и исключающим ключевым словам и может собрать выбранные файлы в ZIP.",
+  "author": "Clarence Everhart (qlarens)",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "downloads",
+    "webRequest"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "Attachment Collector — by Clarence Everhart (qlarens)",
+    "default_popup": "ui/popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "ui/options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

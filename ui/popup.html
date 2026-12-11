@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attachment Collector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <div class="eyebrow">GENE's TOOLS</div>
+        <h1>Attachment Collector <span>by Clarence Everhart (qlarens)</span></h1>
+      </div>
+      <button id="settingsBtn" class="icon-btn" title="Настройки" aria-label="Настройки">⚙</button>
+    </header>
+
+    <section class="panel filters-panel">
+      <label for="keywords">Слова для отбора</label>
+      <textarea id="keywords" rows="2" placeholder="Например: alpha, package, v2"></textarea>
+      <p class="hint">Файл попадёт в список, если содержит хотя бы одно слово. Пустое поле = брать всё.</p>
+
+      <label class="exclude-label" for="excludeKeywords">Не учитывать слова</label>
+      <textarea id="excludeKeywords" rows="2" placeholder="Например: preview, old, deprecated"></textarea>
+      <p class="hint">Если имя файла или URL содержит хотя бы одно из этих слов, вложение будет пропущено.</p>
+
+      <div class="button-row">
+        <button id="startBtn" class="btn primary">▶ Старт</button>
+        <button id="stopBtn" class="btn">■ Стоп</button>
+      </div>
+    </section>
+
+    <section class="status-card">
+      <div class="status-line">
+        <span id="statusDot" class="dot"></span>
+        <strong id="statusText">Готово к запуску</strong>
+      </div>
+      <div class="stats">
+        <span><b id="countValue">0</b> файлов</span>
+        <span>Раунд: <b id="roundValue">0</b></span>
+      </div>
+      <div id="siteValue" class="site">Откройте страницу сайта и нажмите «Старт».</div>
+      <div id="errorBox" class="error hidden"></div>
+    </section>
+
+    <section class="list-section">
+      <div class="list-header">
+        <span>Найденные вложения</span>
+        <button id="clearBtn" class="text-btn">Очистить</button>
+      </div>
+      <div class="search-panel">
+        <label for="fileSearch">Поиск в найденных файлах</label>
+        <input id="fileSearch" type="search" placeholder="Имя файла, .package, .rar…" autocomplete="off">
+        <div id="searchCount" class="hint" aria-live="polite">Показано 0 из 0</div>
+      </div>
+      <div id="emptyState" class="empty">Список пока пуст.</div>
+      <div id="fileList" class="file-list"></div>
+    </section>
+
+    <footer class="footer">
+      <button id="downloadZipBtn" class="btn primary wide">⬇ Скачать всё в ZIP</button>
+      <button id="downloadSeparateBtn" class="btn wide">Скачать по отдельности</button>
+      <div class="footer-note">Скачиваются доступные файлы, показанные в списке · by Clarence Everhart (qlarens)</div>
+    </footer>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
